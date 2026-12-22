@@ -155,8 +155,8 @@
      */
     class BitReader {
       constructor(bytes, startBit = 0) {
-        if (!(bytes instanceof Uint8Array) || bytes.length * 8 < 512) {
-          throw new TypeError('512bit以上のハッシュが必要です');
+        if (!(bytes instanceof Uint8Array) || bytes.length * 8 < 256) {
+          throw new TypeError('256bitのハッシュが必要です');
         }
         this.bytes = bytes;
         this.offset = startBit;
