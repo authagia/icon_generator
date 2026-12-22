@@ -261,7 +261,7 @@
     const VIEW_SIZE = 400;
     const CENTER = VIEW_SIZE / 2;
     const BLUEPRINT_BITS_USED = 256;
-    const BLUEPRINT_BITS_RESERVED = 512 - BLUEPRINT_BITS_USED; // 256bit
+    const BLUEPRINT_BITS_RESERVED = 0;
     const ACCENT_MIN_CONTRAST = 3.0; // 非テキスト図形の視認性を意識した最低コントラスト比
     const ACCENT_ON_BLOB_LIGHTNESS = 0.16; // Blob上では暗色パレットを直接生成
     const ACCENT_ON_BLOB_CHROMA = 0.18;
@@ -278,7 +278,7 @@
     const ACCENT_COLLISION_GAP = 3.5;
 
     /**
-     * SHA-512の生ビット列を、指定幅でMSB-firstに読み取る。
+     * SHA-256????????????MSB-first??????
      * 値の伸長・疑似乱数生成・範囲外読み取りは行わない。
      */
     class BitReader {
@@ -702,10 +702,10 @@
       return Math.round(value * 100) / 100;
     }
 
-    /** SHA-512の先頭256bitを固定フィールドへ解釈し、描画と独立した設計図を作る。 */
+    /** SHA-256?256bit??????????????????????????? */
     function generateBlueprint(bytes) {
-      if (!(bytes instanceof Uint8Array) || bytes.length !== 64) {
-        throw new TypeError('SHA-512の64byte出力が必要です');
+      if (!(bytes instanceof Uint8Array) || bytes.length !== 32) {
+        throw new TypeError('SHA-256?32byte???????');
       }
 
       const reader = new BitReader(bytes, 0);
@@ -810,11 +810,11 @@
       return {
         version: 8,
         hash: {
-          algorithm: 'SHA-512',
+          algorithm: 'SHA-256',
           bits: 512,
           blueprintBitRange: [0, BLUEPRINT_BITS_USED - 1],
           usedBits: BLUEPRINT_BITS_USED,
-          reservedBitRange: [BLUEPRINT_BITS_USED, 511],
+          reservedBitRange: null,
           reservedBits: BLUEPRINT_BITS_RESERVED
         },
         colors,
@@ -1011,7 +1011,7 @@
 
     async function hashInput(text) {
       const input = new TextEncoder().encode(text);
-      const digest = await crypto.subtle.digest('SHA-512', input);
+      const digest = await crypto.subtle.digest('SHA-256', input);
       return new Uint8Array(digest);
     }
 
@@ -1107,7 +1107,7 @@
         document.getElementById('downloadPng').disabled = false;
 
         const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-        debug.innerHTML = `<strong>Hash:</strong> SHA-512 (512bit)<br>` +
+        debug.innerHTML = `<strong>Hash:</strong> SHA-256 (256bit)<br>` +
           `<strong>Digest:</strong> ${hex.slice(0, 48)}…<br>` +
           `<strong>Blueprint:</strong> v${blueprint.version} · ${blueprint.accents.slice(0, blueprint.accentCount).filter(a => a.visible !== false).length}/${blueprint.accentCount} accents · ${blueprint.accentLayout} phase ${blueprint.accentSpiralPhase}<br>` +
           `<strong>Palette:</strong> main / accent / third · <strong>Color:</strong> single-pass · <strong>Bit allocation:</strong> 0–255 used / 256–511 reserved`;
