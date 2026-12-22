@@ -150,7 +150,7 @@
     const ACCENT_COLLISION_GAP = 3.5;
 
     /**
-     * SHA-256????????????MSB-first??????
+     * SHA-256のビット列から、指定幅をMSB-firstで読み取る。
      * 値の伸長・疑似乱数生成・範囲外読み取りは行わない。
      */
     class BitReader {
@@ -574,10 +574,10 @@
       return Math.round(value * 100) / 100;
     }
 
-    /** SHA-256?256bit??????????????????????????? */
+    /** SHA-256の256bitを固定フィールドへ解釈し、描画と独立した設計図を作る。 */
     function generateBlueprint(bytes) {
       if (!(bytes instanceof Uint8Array) || bytes.length !== 32) {
-        throw new TypeError('SHA-256?32byte???????');
+        throw new TypeError('SHA-256の32byte出力が必要です');
       }
 
       const reader = new BitReader(bytes, 0);
